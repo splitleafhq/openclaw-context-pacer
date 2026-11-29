@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Cut-off pages:** when `web_fetch` cut a page off and the gateway could not read its spilled full page, the status line still said "The full result is saved at". It now says the saved text is cut off and names the spilled page (#110).
+
 ## 0.1.3
 
 - **Its own log:** an info line when the pacer starts pacing a run, an outcome line at the end of each attempt (gathering results paced, saved to files, notes counted; with the conversation-access grant), and one warning per name when a result arrives in Tool Search's call shape under a control the pacer doesn't unwrap (#89). See [How it works](how-it-works.md#its-own-log).

@@ -140,6 +140,16 @@ test('a spilled page is copied in and the host-only path is not shown', async ()
   assert.match(saved, /\n## Full page\n\n.*\n[\s\S]*Line 120 of the page body/);
 });
 
+test('a spilled page the gateway cannot read is pointed to, and the saved text is not called the full result', async () => {
+  const ws = await workspace();
+  const spill = '/workspace/media/inbound/openclaw-staged-1/openclaw-web-fetch.log';
+  const done = defined(await offload(config, wrap, request(ws, 'web_fetch', viaToolCall('web_fetch', fetchPayload(spill)))));
+  const pointer = defined(done.content[1]).text;
+  assert.doesNotMatch(pointer, /full result/);
+  assert.match(pointer, /cut off this page/);
+  assert.ok(pointer.includes(spill), pointer);
+});
+
 test('per-field markers are replaced by one label, so the excerpt holds text rather than sanitized markers', async () => {
   const ws = await workspace();
   const original = viaToolCall('web_search', searchPayload(10));

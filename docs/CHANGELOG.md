@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Counted once under Tool Search:** since OpenClaw 2026.11.10 a Tool Search call sends its nested result through the middleware before the wrapped one, so each gathering result was counted twice and saved files were numbered in steps of two. The nested result is now left alone; nested results in Code Mode, which have no wrapped one, are still paced.
+
 ## 0.1.3
 
 - **Its own log:** an info line when the pacer starts pacing a run, an outcome line at the end of each attempt (gathering results paced, saved to files, notes counted; with the conversation-access grant), and one warning per name when a result arrives in Tool Search's call shape under a control the pacer doesn't unwrap (#89). See [How it works](how-it-works.md#its-own-log).

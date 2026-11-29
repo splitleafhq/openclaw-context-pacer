@@ -31,6 +31,20 @@ export function resolveInner(toolName, args, result) {
     const id = typeof call.id === 'string' ? call.id : '';
     return { name: id.slice(id.lastIndexOf(':') + 1) || toolName, args: innerArgs, wrapped: true };
 }
+/**
+ * True when Tool Search's call control ran this tool and its own result, wrapped, comes through the middleware next.
+ * OpenClaw 2026.11.10 also applies middleware to the nested result (2026.11.11, dist/tool-search-*.mjs), with the id
+ * `tool_call:<outer call id>:<tool>:<n>`. Code Mode adds a scope segment and has no such outer result, and `direct`
+ * stands for no outer call.
+ */
+export function isNestedInCallControl(toolCallId, toolName) {
+    if (typeof toolCallId !== 'string' || !toolCallId.startsWith('tool_call:')) {
+        return false;
+    }
+    const [parent, ...rest] = toolCallId.slice('tool_call:'.length).split(':');
+    const suffix = rest.join(':');
+    return parent !== 'direct' && suffix.startsWith(`${toolName}:`) && /^\d+$/.test(suffix.slice(toolName.length + 1));
+}
 /** True when `args` has Tool Search's call shape, `{ id, args }`, whatever the calling tool is named. */
 export function hasCallShape(args) {
     return isRecord(args) && typeof args.id === 'string' && isRecord(args.args);

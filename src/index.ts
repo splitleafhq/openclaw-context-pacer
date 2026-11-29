@@ -3,7 +3,7 @@ import { wrapExternalContent } from 'openclaw/plugin-sdk/security-runtime';
 import { type Wrap, offload, runFolder } from './offload.ts';
 import { Pacer, appendStatus, outcomeLine, resolveConfig } from './pacer.ts';
 import { offloadTarget } from './sandbox.ts';
-import { hasCallShape, isErrorResult, isRecord, resolveInner } from './tool-result.ts';
+import { hasCallShape, isErrorResult, isNestedInCallControl, isRecord, resolveInner } from './tool-result.ts';
 
 type Api = OpenClawPluginApi;
 type Middleware = Parameters<Api['registerAgentToolResultMiddleware']>[0];
@@ -158,7 +158,7 @@ export function createMiddleware(host: MiddlewareHost): Middleware {
     try {
       const runId = ctx.runId;
       const agentId = ctx.agentId;
-      if (!runId || !agentId || !pacer.applies(agentId)) {
+      if (!runId || !agentId || !pacer.applies(agentId) || isNestedInCallControl(event.toolCallId, event.toolName)) {
         return undefined;
       }
       const inner = resolveInner(event.toolName, event.args, event.result);

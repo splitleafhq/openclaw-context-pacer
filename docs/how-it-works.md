@@ -58,7 +58,7 @@ A paced agent whose runs gather but log no `pacing run` line is the drift to loo
 
 ## Tool Search
 
-When `tools.toolSearch` is unset, OpenClaw turns Tool Search on. Deferred tools such as `web_search` and `web_fetch` then run through its call control, and middleware sees the control's name as `toolName`. The control is `dispatch_action` in OpenClaw 2026.11.2 and was `tool_call` before (docs/tools/tool-search.md, "Upgrading"); the plugin accepts both, with the same arguments and result shape. The plugin reads the real tool from the result's `details.tool.name`, or from the catalog id in the call's arguments when the call failed.
+When `tools.toolSearch` is unset, OpenClaw turns Tool Search on. Deferred tools such as `web_search` and `web_fetch` then run through its call control, and middleware sees the control's name as `toolName`. The control is `dispatch_action` in OpenClaw 2026.11.2 and was `tool_call` before (docs/tools/tool-search.md, "Upgrading"); the plugin accepts both, with the same arguments and result shape. The plugin reads the real tool from the result's `details.tool.name`, or from the catalog id in the call's arguments when the call failed. Since 2026.11.10 the middleware also sees the nested result first, under the id `tool_call:<outer call id>:<tool>:<n>`; the pacer leaves that one alone and paces the wrapped one, so a call counts once.
 
 In 2026.10.3, the model sees the whole `tool_call` object as escaped JSON, with the tool's text in it twice: once in `content` and once in `details`. On one research agent:
 

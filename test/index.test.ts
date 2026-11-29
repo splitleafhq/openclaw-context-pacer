@@ -111,6 +111,23 @@ test("a result through Tool Search's dispatch_action control is paced as the too
   assert.deepEqual(warnings, []);
 });
 
+test('a Tool Search call is counted once, though OpenClaw passes both its nested result and the wrapped one', async () => {
+  const { host: h } = host();
+  const middleware = createMiddleware(h);
+  const call = { id: 'openclaw:core:web_fetch', args: { url: 'https://example.com/guide' } };
+  const nested = { ...event('web_fetch', direct(fetchPayload()), call.args), toolCallId: 'tool_call:outer1:web_fetch:1' };
+  assert.equal(await middleware(nested, ctx('researcher')), undefined);
+  const out = defined(await apply(h, { ...event('dispatch_action', viaToolCall('web_fetch', fetchPayload()), call), toolCallId: 'outer1' }, 'researcher'));
+  assert.deepEqual(out.content.at(-1), { type: 'text', text: '[pacer] 1 gathering result so far.' });
+});
+
+test('a nested result with no wrapped result after it is still counted', async () => {
+  for (const toolCallId of ['tool_call:outer1:cm_1:web_fetch:1', 'tool_call:direct:web_fetch:1']) {
+    const out = defined(await apply(host().host, { ...event('web_fetch', direct(fetchPayload())), toolCallId }, 'researcher'));
+    assert.deepEqual(out.content.at(-1), { type: 'text', text: '[pacer] 1 gathering result so far.' }, toolCallId);
+  }
+});
+
 test('a call control the pacer does not know is reported once, so a rename cannot leave it silently inactive', async () => {
   const { host: h, warnings } = host();
   const call = { id: 'openclaw:core:web_fetch', args: { url: 'https://example.com/guide' } };

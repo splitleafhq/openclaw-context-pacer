@@ -3,7 +3,7 @@ import { wrapExternalContent } from 'openclaw/plugin-sdk/security-runtime';
 import { offload, runFolder } from './offload.js';
 import { Pacer, appendStatus, outcomeLine, resolveConfig } from './pacer.js';
 import { offloadTarget } from './sandbox.js';
-import { hasCallShape, isErrorResult, isRecord, resolveInner } from './tool-result.js';
+import { hasCallShape, isErrorResult, isNestedInCallControl, isRecord, resolveInner } from './tool-result.js';
 const PLUGIN_ID = 'context-pacer';
 /** Prompt tokens of one model call: fresh input plus cached reads and writes. */
 function promptTokens(usage) {
@@ -104,7 +104,7 @@ export function createMiddleware(host) {
         try {
             const runId = ctx.runId;
             const agentId = ctx.agentId;
-            if (!runId || !agentId || !pacer.applies(agentId)) {
+            if (!runId || !agentId || !pacer.applies(agentId) || isNestedInCallControl(event.toolCallId, event.toolName)) {
                 return undefined;
             }
             const inner = resolveInner(event.toolName, event.args, event.result);

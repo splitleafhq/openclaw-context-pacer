@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Counted once under Tool Search:** since OpenClaw 2026.11.10 a Tool Search call sends its nested result through the middleware before the wrapped one, so each gathering result was counted twice and saved files were numbered in steps of two. The nested result is now left alone; nested results in Code Mode, which have no wrapped one, are still paced.
 - **Cut-off pages:** when `web_fetch` cut a page off and the gateway could not read its spilled full page, the pointer still said "The full result is saved at". It now says the saved text is cut off and names the spilled page (#110).
 
 ## 0.1.3

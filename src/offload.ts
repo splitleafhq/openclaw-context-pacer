@@ -238,11 +238,11 @@ export async function offload(config: OffloadConfig, wrap: Wrap, req: OffloadReq
 
   const shown = excerpt(body, config.excerptChars);
   const fullPage = spillText === undefined ? '' : `, plus the full page (${spillText.length.toLocaleString('en-US')} characters)`;
-  // Not read here: in a sandbox the spill path is inside the sandbox (OpenClaw 2026.11.11), where the agent can open it.
-  const saying =
+  // The gateway may be unable to read a path the agent can: in a sandbox it is inside the sandbox (seen in 2026.11.11).
+  const where =
     spill && spillText === undefined
-      ? `web_fetch cut off this page: the text saved at ${savedPath} is not all of it, and web_fetch saved the full page at ${spill}`
-      : `The full result is saved at ${savedPath}`;
-  const pointer = `[pacer] Showing the first ${shown.length.toLocaleString('en-US')} of ${body.length.toLocaleString('en-US')} characters${fullPage}. ${saying}: read it with offset and limit if you need more.`;
+      ? `web_fetch cut off this page, and the text saved at ${savedPath} is not all of it: read it with offset and limit if you need more, and try ${spill} for the full page.`
+      : `The full result is saved at ${savedPath}: read it with offset and limit if you need more.`;
+  const pointer = `[pacer] Showing the first ${shown.length.toLocaleString('en-US')} of ${body.length.toLocaleString('en-US')} characters${fullPage}. ${where}`;
   return { content: [{ type: 'text', text: label(shown) }, { type: 'text', text: pointer }], savedPath };
 }

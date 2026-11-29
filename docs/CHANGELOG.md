@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Cut-off pages:** when `web_fetch` cut a page off and the gateway could not read its spilled full page, the status line still said "The full result is saved at". It now says the saved text is cut off and names the spilled page (#110).
+- **Cut-off pages:** when `web_fetch` cut a page off and the gateway could not read its spilled full page, the pointer still said "The full result is saved at". It now says the saved text is cut off and names the spilled page (#110).
 
 ## 0.1.3
 
